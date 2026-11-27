@@ -1,0 +1,28 @@
+{
+  "name": "FTS EU Grants — Executive",
+  "dataColors": [
+    "#1B3A6B",
+    "#1D8A99",
+    "#E8A33D",
+    "#6D5DA6",
+    "#4C8C7C",
+    "#B0763C",
+    "#3B6E9E",
+    "#8FB8E3"
+  ],
+  "background": "#F7F8FA",
+  "foreground": "#1F2430",
+  "tableAccent": "#1B3A6B",
+  "good": "#2F9E6E",
+  "bad": "#C0392B",
+  "neutral": "#6B7280",
+  "maximum": "#1B3A6B",
+  "center": "#8FB8E3",
+  "minimum": "#EAF1FB",
+  "textClasses": {
+    "callout": { "fontSize": 32, "color": "#1B3A6B" },
+    "title": { "fontSize": 14, "color": "#1F2430", "fontFace": "Segoe UI Semibold" },
+    "header": { "fontSize": 12, "color": "#1F2430" },
+    "label": { "fontSize": 10, "color": "#6B7280" }
+  }
+}

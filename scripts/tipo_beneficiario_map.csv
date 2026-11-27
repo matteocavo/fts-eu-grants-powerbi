@@ -1,0 +1,12 @@
+tipo_norm,class,label_it,status,in_files_2026_11_26,note
+private companies,OPERATIONAL,Imprese private,APPROVED,yes,"Imprese e società private (es. Leonardo, Terna, RFI)"
+other public bodies,OPERATIONAL,Enti pubblici,APPROVED,yes,"Enti pubblici (università, CNR, INDIRE, agenzie nazionali); sostituisce l'etichetta storica Public Bodies"
+public bodies,OPERATIONAL,Enti pubblici,RETIRED,no,"Etichetta storica (file 2024 precedente), sostituita da Other public bodies"
+international organisations,OPERATIONAL,Organizzazioni internazionali,APPROVED,yes,"Es. WFP, FAO, IFAD, Istituto universitario europeo"
+eu decentralised agencies,OPERATIONAL,Agenzie UE decentrate,APPROVED,yes,Es. EFSA (Parma) ed ETF (Torino); ricomprende le righe storiche EC departments and other EU entities del 2024
+ec departments and other eu entities,OPERATIONAL,Dipartimenti CE e altri enti UE,RETIRED,no,Etichetta storica (file 2024 precedente)
+member states,MEMBER_STATE_LEVEL,Stati membri,APPROVED,yes,Un solo beneficiario nei file attuali: REPUBBLICA ITALIANA (registrazione RRF a livello di Stato membro); escluso dall'HHI operativo
+member states and national agencies,MEMBER_STATE_LEVEL,Stati membri e agenzie nazionali,RETIRED,no,"Etichetta storica del 2024 precedente: includeva anche enti regionali, oggi Regions-Provinces Member States"
+regions-provinces member states,SUBNATIONAL_PUBLIC,Regioni e province,APPROVED,yes,"31 amministrazioni regionali/provinciali (es. Regione Piemonte, Provincia autonoma di Trento); incluse nell'HHI operativo (decisione 27/11/2026, opzione A)"
+private persons,NATURAL_PERSON,Persone fisiche,APPROVED,yes,Persone fisiche: mai esposte a livello individuale nel report pubblico
+ex staff member and other nup,NATURAL_PERSON,Persone fisiche (ex personale e altri),RETIRED,no,"Presente solo nelle versioni precedenti 2020-2022 (12 righe), assente nei file attuali"

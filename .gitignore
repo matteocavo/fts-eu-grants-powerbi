@@ -1,0 +1,23 @@
+# Power BI binary artifacts
+*.pbix
+*.pbit
+
+# Local development notes / working build kit (not for portfolio)
+development/
+
+# Raw/exported data
+*.csv
+!scripts/tipo_beneficiario_map.csv
+*.xlsx
+*.parquet
+
+# Temporary files
+*.tmp
+~$*
+
+# Marchio DataCivicLab: file originali non autorizzati alla ridistribuzione (vedi README, sezione Marchi / Trademarks)
+assets/icons/dcl_logo.png
+assets/icons/dcl_logo.svg
+assets/icons/dcl_mark.png
+assets/icons/dcl_mark.svg
+assets/icons/logo_dashboard.png

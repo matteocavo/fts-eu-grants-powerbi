@@ -1,0 +1,169 @@
+// ============================================================
+// Core Measures — FTS EU Grants
+// Base aggregations, ratios and data-quality measures used
+// across every page of the report.
+// Create these inside the dedicated `_Measures` table.
+// ============================================================
+
+Importo Contrattato Totale =
+SUM ( Fact_Grants[importo_contrattato] )
+
+Importo Contrattato Stimato =
+SUM ( Fact_Grants[importo_contrattato_stimato] )
+
+Importo Consumato Stimato =
+SUM ( Fact_Grants[importo_consumato_stimato] )
+
+Numero Grant =
+COUNTROWS ( Fact_Grants )
+
+Numero Beneficiari Univoci =
+DISTINCTCOUNT ( Fact_Grants[beneficiario_nome] )
+
+Importo Medio per Grant =
+DIVIDE ( [Importo Contrattato Totale], [Numero Grant] )
+
+Importo Medio per Beneficiario =
+DIVIDE ( [Importo Contrattato Totale], [Numero Beneficiari Univoci] )
+
+Median Grant Amount =
+MEDIAN ( Fact_Grants[importo_contrattato] )
+
+% Consumato su Contrattato =
+DIVIDE ( [Importo Consumato Stimato], [Importo Contrattato Totale] )
+
+// Context-independent by design: both periods are computed explicitly inside
+// the measure (CurrentYear/CurrentAmount/PreviousAmount), rather than relying
+// on [Importo Contrattato Totale] to already be filtered to a single year by
+// an external slicer/context. The original version divided the current
+// external-context total (e.g. the grand total across all years, when used
+// on a card with no year filter) by the previous year's total, producing a
+// meaningless ~290% instead of ~-16.5% (2024 vs 2023). Caught during QA on
+// the Funding Evolution page; confirmed the same wrong value was already
+// live on the Executive Summary card before this fix.
+Variazione YoY % =
+VAR CurrentYear = MAX ( Dim_Anno[anno] )
+VAR CurrentAmount =
+    CALCULATE (
+        [Importo Contrattato Totale],
+        FILTER ( ALL ( Dim_Anno ), Dim_Anno[anno] = CurrentYear )
+    )
+VAR PreviousAmount =
+    CALCULATE (
+        [Importo Contrattato Totale],
+        FILTER ( ALL ( Dim_Anno ), Dim_Anno[anno] = CurrentYear - 1 )
+    )
+RETURN
+    DIVIDE ( CurrentAmount - PreviousAmount, PreviousAmount )
+
+Grant Growth % =
+[Variazione YoY %]
+
+Moving Avg 3Y Funding =
+VAR CurrentYear = MAX ( Dim_Anno[anno] )
+RETURN
+    AVERAGEX (
+        FILTER (
+            ALL ( Dim_Anno[anno] ),
+            Dim_Anno[anno] <= CurrentYear
+                && Dim_Anno[anno] >= CurrentYear - 2
+        ),
+        [Importo Contrattato Totale]
+    )
+
+% su Totale Programma =
+DIVIDE (
+    [Importo Contrattato Totale],
+    CALCULATE ( [Importo Contrattato Totale], ALL ( Dim_Programma ) )
+)
+
+Average Grant per Program =
+AVERAGEX (
+    VALUES ( Dim_Programma[programma_code] ),
+    [Importo Contrattato Totale]
+)
+
+Average Grant per Beneficiary =
+AVERAGEX (
+    VALUES ( Fact_Grants[beneficiario_nome] ),
+    [Importo Contrattato Totale]
+)
+
+Program Count =
+DISTINCTCOUNT ( Dim_Programma[programma_code] )
+
+Durata Media Progetto Giorni =
+AVERAGEX (
+    FILTER (
+        Fact_Grants,
+        NOT ISBLANK ( Fact_Grants[data_inizio_progetto] )
+            && NOT ISBLANK ( Fact_Grants[data_fine_progetto] )
+    ),
+    DATEDIFF ( Fact_Grants[data_inizio_progetto], Fact_Grants[data_fine_progetto], DAY )
+)
+
+NGO Funding =
+CALCULATE (
+    [Importo Contrattato Totale],
+    Fact_Grants[tipo_ente] = "ONG"
+)
+
+No Profit Funding =
+CALCULATE (
+    [Importo Contrattato Totale],
+    Fact_Grants[tipo_ente] = "Non-profit"
+)
+
+% Beneficiari Mascherati =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[beneficiario_nome] = "*****" ),
+    [Numero Grant]
+)
+
+% Città Non Dichiarata =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[beneficiario_citta] = "Non dichiarata" ),
+    [Numero Grant]
+)
+
+// Dynamic narrative sentence for the Grant Explorer page (Riga 4 — "Current
+// Selection" card). Reads the page's own slicers via HASONEVALUE/SELECTEDVALUE
+// so the text always matches whatever combination of anno/categoria_programma/
+// nuts2 is currently selected, falling back to generic wording ("nel periodo
+// 2020-2024", no programme/region clause) when a slicer is left on "All".
+// Italian output per the dashboard's language convention (dashboard-facing
+// text = Italian; DAX identifiers = Italian, consistent with existing measures).
+Riepilogo Selezione Grant Explorer =
+VAR NGrant = [Numero Grant]
+VAR NBenef = [Numero Beneficiari Univoci]
+VAR ImportoSel = [Importo Contrattato Totale]
+VAR TestoBenef = IF ( NBenef = 1, "beneficiario", "beneficiari" )
+VAR TestoAnno =
+    IF (
+        HASONEVALUE ( Dim_Anno[anno] ),
+        "nel " & SELECTEDVALUE ( Dim_Anno[anno] ),
+        "nel periodo 2020-2024"
+    )
+VAR TestoProgramma =
+    IF (
+        HASONEVALUE ( Dim_Programma[categoria_programma] ),
+        " per " & SELECTEDVALUE ( Dim_Programma[categoria_programma] ),
+        ""
+    )
+VAR TestoRegione =
+    IF (
+        HASONEVALUE ( Dim_Geografia[nuts2] ),
+        " in " & SELECTEDVALUE ( Dim_Geografia[nuts2] ),
+        ""
+    )
+VAR TestoImporto =
+    SWITCH (
+        TRUE (),
+        ImportoSel >= 1000000000, FORMAT ( ImportoSel / 1000000000, "0.0", "it-IT" ) & " mld €",
+        ImportoSel >= 1000000, FORMAT ( ImportoSel / 1000000, "0", "it-IT" ) & " M€",
+        FORMAT ( ImportoSel, "#,##0", "it-IT" ) & " €"
+    )
+RETURN
+    "Stai visualizzando " & FORMAT ( NGrant, "#,##0", "it-IT" ) & " grant per "
+        & FORMAT ( NBenef, "#,##0", "it-IT" ) & " " & TestoBenef & TestoProgramma & TestoRegione
+        & " " & TestoAnno & ", per un totale di " & TestoImporto & "."

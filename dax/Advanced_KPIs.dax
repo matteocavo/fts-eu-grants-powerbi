@@ -1,0 +1,175 @@
+// ============================================================
+// Advanced KPIs — FTS EU Grants
+// Concentration, ranking and diversity analytics.
+// Depends on measures defined in Core_Measures.dax.
+// These are the metrics that turn the report from a reporting
+// exercise into an analytical one (Pareto, HHI, diversity index).
+// ============================================================
+
+Rank Beneficiario =
+RANKX (
+    ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+    [Importo Contrattato Totale],
+    ,
+    DESC,
+    Dense
+)
+
+Top 10 Beneficiaries Funding =
+VAR TopBeneficiaries =
+    TOPN (
+        10,
+        ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+        [Importo Contrattato Totale],
+        DESC
+    )
+RETURN
+    CALCULATE ( [Importo Contrattato Totale], TopBeneficiaries )
+
+Top 10 Beneficiaries Share =
+DIVIDE ( [Top 10 Beneficiaries Funding], [Importo Contrattato Totale] )
+
+Top 20 Beneficiaries Funding =
+VAR TopBeneficiaries =
+    TOPN (
+        20,
+        ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+        [Importo Contrattato Totale],
+        DESC
+    )
+RETURN
+    CALCULATE ( [Importo Contrattato Totale], TopBeneficiaries )
+
+Top 20 Beneficiaries Share =
+DIVIDE ( [Top 20 Beneficiaries Funding], [Importo Contrattato Totale] )
+
+// Herfindahl-Hirschman Index on beneficiary funding shares.
+// Standard concentration metric borrowed from economics/antitrust
+// analysis — much stronger portfolio signal than a plain Top N chart.
+Funding Concentration HHI =
+VAR Beneficiaries =
+    ADDCOLUMNS (
+        VALUES ( Fact_Grants[beneficiario_nome] ),
+        "@Share", DIVIDE ( [Importo Contrattato Totale], CALCULATE ( [Importo Contrattato Totale], ALLSELECTED ( Fact_Grants[beneficiario_nome] ) ) )
+    )
+RETURN
+    SUMX ( Beneficiaries, [@Share] * [@Share] )
+
+// ---- Operational measures (updated 2026-11-27) -----------------------
+// The Member-State-level exclusion no longer tests a text label: it tests the class
+// MEMBER_STATE_LEVEL (Tipo_Map -> Fact_Grants[tipo_classe]). A beneficiary is excluded if ANY of
+// its rows has that class. Regions and provinces (SUBNATIONAL_PUBLIC) are included in the
+// operational indices (decision 2026-11-27, option A). Natural persons are one aggregate
+// beneficiary ("Persone fisiche (aggregato)").
+//
+// Fail-closed (layer 3): while any tipo_beneficiario category has no class, the operational
+// measures return an explicit error instead of a wrong number. Layer 1 is the preflight script
+// (scripts/check_tipo_labels.py), layer 2 the Power Query step ControlloTipi.
+Tipo Beneficiario Non Approvati =
+COUNTROWS (
+    FILTER (
+        ALL ( Dim_TipoBeneficiario ),
+        ISBLANK ( Dim_TipoBeneficiario[tipo_classe] )
+            || Dim_TipoBeneficiario[tipo_classe] = "SCONOSCIUTA"
+    )
+)
+
+Funding Concentration HHI Excl Member States =
+VAR Bloccato = [Tipo Beneficiario Non Approvati] > 0
+VAR TotalExcl =
+    CALCULATE (
+        [Importo Contrattato Totale],
+        FILTER (
+            ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+            CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[tipo_classe] = "MEMBER_STATE_LEVEL" ) = 0
+        )
+    )
+VAR Beneficiaries =
+    ADDCOLUMNS (
+        FILTER (
+            VALUES ( Fact_Grants[beneficiario_nome] ),
+            CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[tipo_classe] = "MEMBER_STATE_LEVEL" ) = 0
+        ),
+        "@Share", DIVIDE ( [Importo Contrattato Totale], TotalExcl )
+    )
+RETURN
+    IF (
+        Bloccato,
+        ERROR ( "HHI operativo bloccato: esistono categorie tipo_beneficiario senza classe approvata (vedi Tipo_Map)." ),
+        SUMX ( Beneficiaries, [@Share] * [@Share] )
+    )
+
+// Per-beneficiary chart value: the beneficiary's own funding if it is in the operational
+// Top 10, BLANK otherwise (SELECTEDVALUE keeps the row context; see the QA notes on why
+// CALCULATE with a TOPN table filter would give identical bars).
+Top 10 Beneficiaries Funding Excl Member States =
+VAR Bloccato = [Tipo Beneficiario Non Approvati] > 0
+VAR CurrentBeneficiary = SELECTEDVALUE ( Fact_Grants[beneficiario_nome] )
+VAR TopBeneficiaries =
+    TOPN (
+        10,
+        FILTER (
+            ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+            CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[tipo_classe] = "MEMBER_STATE_LEVEL" ) = 0
+        ),
+        [Importo Contrattato Totale],
+        DESC
+    )
+VAR IsInTop10 =
+    COUNTROWS ( FILTER ( TopBeneficiaries, Fact_Grants[beneficiario_nome] = CurrentBeneficiary ) ) > 0
+RETURN
+    IF (
+        Bloccato,
+        ERROR ( "Top 10 operativo bloccato: esistono categorie tipo_beneficiario senza classe approvata (vedi Tipo_Map)." ),
+        IF ( IsInTop10, [Importo Contrattato Totale] )
+    )
+
+// Self-contained (does not depend on SELECTEDVALUE): works on cards, where there is no
+// beneficiary in the filter context. On the first refresh against the 2026-11-26 files the card
+// showed blank with the previous formulation, so the share is now computed from the table itself.
+Top 10 Beneficiaries Share Excl Member States =
+VAR Bloccato = [Tipo Beneficiario Non Approvati] > 0
+VAR Eleggibili =
+    FILTER (
+        ALLSELECTED ( Fact_Grants[beneficiario_nome] ),
+        CALCULATE ( COUNTROWS ( Fact_Grants ), Fact_Grants[tipo_classe] = "MEMBER_STATE_LEVEL" ) = 0
+    )
+VAR PrimiDieci = TOPN ( 10, Eleggibili, [Importo Contrattato Totale], DESC )
+VAR SommaPrimiDieci = SUMX ( PrimiDieci, [Importo Contrattato Totale] )
+VAR TotaleEleggibili = CALCULATE ( [Importo Contrattato Totale], Eleggibili )
+RETURN
+    IF (
+        Bloccato,
+        ERROR ( "Top 10 share operativo bloccato: esistono categorie tipo_beneficiario senza classe approvata (vedi Tipo_Map)." ),
+        DIVIDE ( SommaPrimiDieci, TotaleEleggibili )
+    )
+
+// Top-funded programme, by Program Display Clean label. Repointed from
+// Dim_Programma[nome_programma] / [Program Display] to Dim_Programma[Program
+// Display Clean] as part of the programma_code modelling fix (see
+// docs/QA_Data_Validation.md, "Dim_Programma — Near-Duplicate Program
+// Names"). Copied verbatim from the live model via Tabular Editor
+// (read-only inspection) — no logic changed or invented here.
+Programma Principale per Beneficiario =
+VAR TopProgram =
+    TOPN (
+        1,
+        ADDCOLUMNS (
+            VALUES ( Dim_Programma[Program Display Clean] ),
+            "@Importo", CALCULATE ( [Importo Contrattato Totale] )
+        ),
+        [@Importo], DESC
+    )
+RETURN
+    MAXX ( TopProgram, Dim_Programma[Program Display Clean] )
+
+// Complement of a Herfindahl index over programmes: higher = funding
+// spread across more programmes, lower = concentrated in a few.
+Program Diversity Index =
+VAR Programs =
+    ADDCOLUMNS (
+        VALUES ( Dim_Programma[programma_code] ),
+        "@Share", DIVIDE ( [Importo Contrattato Totale], CALCULATE ( [Importo Contrattato Totale], ALLSELECTED ( Dim_Programma[programma_code] ) ) )
+    )
+RETURN
+    1 - SUMX ( Programs, [@Share] * [@Share] )
