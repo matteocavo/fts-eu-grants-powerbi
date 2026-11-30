@@ -185,12 +185,12 @@ In questo repository non è distribuito alcun logo o asset di marca DataCivicLab
 
 ## Fonti dati
 
-- **Fonte primaria**: [Financial Transparency System (FTS)](https://ec.europa.eu/budget/fts/index_en.htm), Commissione europea, file annuali 2020–2024. I dati non sono inclusi in questo repository.
+- **Fonte primaria**: [Financial Transparency System (FTS)](https://ec.europa.eu/budget/financial-transparency-system/), Commissione europea, file annuali 2020–2024. I dati non sono inclusi in questo repository.
 - **Pipeline di preparazione e parquet puliti**: DataCivicLab, [`dataset-incubator/candidates/fts-eu-grants`](https://github.com/dataciviclab/dataset-incubator/tree/main/candidates/fts-eu-grants) (organizzazione: [github.com/dataciviclab](https://github.com/dataciviclab), sito: [dataciviclab.org](https://dataciviclab.org/)).
 
 ## Limiti
 
-- FTS copre solo i finanziamenti a gestione diretta (circa il 20% del budget UE); i fondi strutturali (gestione concorrente) sono fuori perimetro e coperti da altre fonti come OpenCoesione.
+- FTS copre i finanziamenti UE a gestione diretta e indiretta; i fondi a gestione concorrente (fino al 75% della spesa del bilancio UE, secondo il sito FTS), come i fondi strutturali, sono fuori perimetro e coperti da altre fonti come OpenCoesione.
 - `anno` è l'anno del file FTS, non la data di inizio, fine o pagamento di un progetto.
 - `nuts2` è la sede dichiarata del beneficiario, non la destinazione territoriale dei fondi. "Italia" è un aggregato nazionale, non una regione, ed è escluso dal confronto tra regioni.
 - Una quota rilevante dell'importo è priva di attribuzione NUTS2 (€25,29 miliardi, di cui il 96,2% a livello di Stato membro, in gran parte RRF).

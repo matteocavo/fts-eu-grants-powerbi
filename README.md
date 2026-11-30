@@ -185,12 +185,12 @@ No DataCivicLab logo or brand asset is distributed in this repository; the credi
 
 ## Data sources
 
-- **Primary source**: [Financial Transparency System (FTS)](https://ec.europa.eu/budget/fts/index_en.htm), European Commission, annual files 2020–2024. Data are not included in this repository.
+- **Primary source**: [Financial Transparency System (FTS)](https://ec.europa.eu/budget/financial-transparency-system/), European Commission, annual files 2020–2024. Data are not included in this repository.
 - **Preparation pipeline and clean parquet files**: DataCivicLab, [`dataset-incubator/candidates/fts-eu-grants`](https://github.com/dataciviclab/dataset-incubator/tree/main/candidates/fts-eu-grants) (organization: [github.com/dataciviclab](https://github.com/dataciviclab), website: [dataciviclab.org](https://dataciviclab.org/)).
 
 ## Limitations
 
-- FTS covers only direct-management funding (about 20% of the EU budget); structural funds (shared management) are out of scope and are covered by other sources such as OpenCoesione.
+- FTS covers EU funding under direct and indirect management; shared-management funds (up to 75% of EU budget spending, according to the FTS site) such as the structural funds are out of scope and are covered by other sources such as OpenCoesione.
 - `anno` is the year of the FTS file, not the start, end or payment date of a project.
 - `nuts2` is the declared location of the beneficiary, not the territorial destination of the funds. "Italia" is a national aggregate, not a region, and is excluded from the regional comparison.
 - A large share of the amount has no NUTS2 attribution (€25.29 billion, 96.2% of it at Member State level, mostly RRF).
