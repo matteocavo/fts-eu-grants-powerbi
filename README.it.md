@@ -144,8 +144,7 @@ Grana: 1 riga = 1 record grant/beneficiario nel file annuale FTS.
 ├── LICENSE                         MIT (codice e documentazione originali)
 ├── assets/
 │   ├── screenshots/                7 PNG, una per pagina del report
-│   ├── architecture/               diagramma di architettura
-│   └── icons/                      icone di pagina e tema Power BI
+│   └── architecture/               diagramma di architettura
 ├── docs/                           documentazione tecnica (inglese)
 │   ├── Architecture.md
 │   ├── Data_Dictionary.md
@@ -154,6 +153,7 @@ Grana: 1 riga = 1 record grant/beneficiario nel file annuale FTS.
 │   └── QA_Data_Validation.md
 ├── dax/                            Core_Measures.dax, Advanced_KPIs.dax
 ├── powerquery/                     Fact_Grants.m, Dimensions.m, Tipo_Map.m
+├── powerbi/                        powerbi_theme.json (tema del report: Visualizza → Temi → Sfoglia temi)
 ├── scripts/                        Import_DAX_Measures.csx, check_source_data.py,
 │                                   check_tipo_labels.py, run_validation.py,
 │                                   validate_kpis.sql, tipo_beneficiario_map.csv
@@ -202,7 +202,7 @@ In questo repository non è distribuito alcun logo o asset di marca DataCivicLab
 
 | Componente | Titolare | Licenza / condizioni |
 |---|---|---|
-| Codice e documentazione originali (DAX, Power Query, script, `docs/`, file README, `powerbi_theme.json`, icone di pagina, diagramma di architettura) | Matteo Cavo | MIT, vedi [LICENSE](LICENSE) |
+| Codice e documentazione originali (DAX, Power Query, script, `docs/`, file README, `powerbi_theme.json`, diagramma di architettura) | Matteo Cavo | MIT, vedi [LICENSE](LICENSE) |
 | Dati FTS | Commissione europea | Non inclusi. FTS non indica una licenza propria; si applica la [nota legale della Commissione](https://commission.europa.eu/legal-notice_en) (contenuti UE sotto CC BY 4.0 salvo diversa indicazione, con attribuzione e indicazione delle modifiche; loghi e nomi esclusi; diritti di terzi e di persone fisiche identificabili da verificare; ultima lettura 27/11/2026) |
 | Pipeline e parquet clean (`dataset-incubator`, GCS) | DataCivicLab | `dataset-incubator` è sotto licenza MIT (Copyright 2026 DataCivicLab). Non duplicati qui; i parquet non hanno una licenza propria, valgono le condizioni della fonte |
 | Nome e logo DataCivicLab | DataCivicLab | Non inclusi come file. Nessuna autorizzazione o linea guida sul marchio trovata; credito solo testuale |
