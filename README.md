@@ -83,7 +83,7 @@ The seven report pages, exported from the published report. Full PDF: [`reports/
 
 ```text
 FTS (European Commission, annual XLSX)
-        ↓  DataCivicLab pipeline (raw → clean → mart)
+        ↓  DataCivicLab pipeline (DuckDB SQL: raw → clean → mart, filter paese_beneficiario = Italy)
 Public parquet files on Google Cloud Storage
         ↓
 Power Query M  →  Fact_Grants + dimensions

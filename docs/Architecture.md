@@ -5,7 +5,7 @@
 ```text
 European Commission FTS
         ↓
-DataCivicLab dataset-incubator
+DataCivicLab dataset-incubator (DuckDB SQL: raw → clean → mart, filter paese_beneficiario = Italy)
         ↓
 Public clean Parquet files on Google Cloud Storage
         ↓
